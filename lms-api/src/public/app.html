@@ -1,0 +1,22 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Smart LMS Standalone</title><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/dashboard.css"></head>
+<body><main class="container">
+  <section class="hero">
+    <div><h1>Smart LMS Standalone</h1><p class="subtitle">Full LMS foundation with admin, instructor, student, ecommerce, CMS, AI assistant, OKM graph intelligence, Kafka, Neo4j and local Ollama.</p></div>
+    <span class="badge">Docker Ready</span>
+  </section>
+  <nav class="nav">
+    <a href="/admin-dashboard.html">Admin Dashboard</a>
+    <a href="/instructor-dashboard.html">Instructor Dashboard</a>
+    <a href="/student-dashboard.html">Student Dashboard</a>
+    <a href="/admin-ai-setup.html">Admin AI Setup</a>
+  </nav>
+  <section class="card">
+    <h2>Login first</h2>
+    <p class="subtitle">Use the API login endpoint, copy the JWT token, then paste it inside the dashboard pages.</p>
+    <pre>POST /api/auth/login
+admin@smartlms.local / Admin@123
+instructor@smartlms.local / Instructor@123
+student@smartlms.local / Student@123</pre>
+  </section>
+</main></body></html>

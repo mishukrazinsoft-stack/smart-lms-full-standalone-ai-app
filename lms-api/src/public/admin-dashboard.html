@@ -1,0 +1,27 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Admin Dashboard - Smart LMS</title><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/dashboard.css"></head>
+<body><main class="container">
+  <section class="hero"><div><h1>Admin Dashboard</h1><p class="subtitle">Control LMS settings, categories, orders, coupons, instructors, CMS, support, AI access and audit logs.</p></div><span class="badge">Admin</span></section>
+  <nav class="nav"><a href="/app.html">Home</a><a href="/admin-ai-setup.html">AI Setup</a></nav>
+  <section class="card">
+    <div class="form-grid"><input id="token" type="password" placeholder="Admin JWT token"><button onclick="loadDashboard()">Load Dashboard</button></div>
+    <div id="status"></div>
+  </section>
+  <section class="grid" id="stats"></section>
+  <section class="card">
+    <h2>Create Category</h2>
+    <div class="form-grid"><input id="catName" placeholder="Category name"><input id="catIcon" placeholder="Icon name"><button onclick="createCategory()">Create</button></div>
+  </section>
+  <section class="card">
+    <h2>Create Coupon</h2>
+    <div class="form-grid"><input id="couponCode" placeholder="WELCOME20"><input id="couponTitle" placeholder="Coupon title"><input id="couponValue" type="number" placeholder="20"><select id="couponType"><option>PERCENTAGE</option><option>FIXED</option></select><button onclick="createCoupon()">Create Coupon</button></div>
+  </section>
+  <section class="card"><h2>Recent Orders</h2><div class="table-wrap"><table><tbody id="orders"><tr><td>Load dashboard first.</td></tr></tbody></table></div></section>
+<script>
+const api=async(path,opt={})=>{const token=document.getElementById('token').value.trim();const r=await fetch(path,{...opt,headers:{'Content-Type':'application/json','Authorization':'Bearer '+token,...(opt.headers||{})}});const j=await r.json();if(!r.ok)throw new Error(j.message||'Request failed');return j.data}
+function status(m,c='success'){const s=document.getElementById('status');s.className=c;s.textContent=m;}
+async function loadDashboard(){try{const d=await api('/api/admin/full/dashboard');document.getElementById('stats').innerHTML=Object.entries(d).map(([k,v])=>`<div class="stat"><strong>${v}</strong><span>${k}</span></div>`).join('');const orders=await api('/api/admin/full/orders');document.getElementById('orders').innerHTML='<tr><th>Order</th><th>Total</th><th>Status</th><th>Payment</th></tr>'+orders.slice(0,10).map(o=>`<tr><td>${o.orderNumber}</td><td>${o.totalAmount} ${o.currencyCode}</td><td>${o.status}</td><td>${o.paymentStatus}</td></tr>`).join('');status('Dashboard loaded')}catch(e){status(e.message,'error')}}
+async function createCategory(){try{await api('/api/admin/full/categories',{method:'POST',body:JSON.stringify({name:catName.value,icon:catIcon.value})});status('Category created')}catch(e){status(e.message,'error')}}
+async function createCoupon(){try{await api('/api/admin/full/coupons',{method:'POST',body:JSON.stringify({code:couponCode.value,title:couponTitle.value,type:couponType.value,value:Number(couponValue.value),isActive:true})});status('Coupon created')}catch(e){status(e.message,'error')}}
+</script>
+</main></body></html>

@@ -1,0 +1,16 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Instructor Dashboard - Smart LMS</title><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/dashboard.css"></head>
+<body><main class="container">
+  <section class="hero"><div><h1>Instructor Dashboard</h1><p class="subtitle">Manage profile, courses, earnings, withdraw requests, AI exam generation and smart course tools.</p></div><span class="badge">Instructor</span></section>
+  <nav class="nav"><a href="/app.html">Home</a></nav>
+  <section class="card"><div class="form-grid"><input id="token" type="password" placeholder="Instructor JWT token"><button onclick="loadDashboard()">Load</button></div><div id="status"></div></section>
+  <section class="grid" id="stats"></section>
+  <section class="card"><h2>Update Profile</h2><div class="form-grid"><input id="title" placeholder="Instructor title"><input id="expertise" placeholder="Expertise"><textarea id="bio" placeholder="Bio"></textarea><button onclick="saveProfile()">Save Profile</button></div></section>
+  <section class="card"><h2>My Courses</h2><div class="table-wrap"><table><tbody id="courses"><tr><td>Load dashboard first.</td></tr></tbody></table></div></section>
+<script>
+async function api(path,opt={}){const token=document.getElementById('token').value.trim();const r=await fetch(path,{...opt,headers:{'Content-Type':'application/json','Authorization':'Bearer '+token,...(opt.headers||{})}});const j=await r.json();if(!r.ok)throw new Error(j.message||'Request failed');return j.data}
+function setStatus(m,c='success'){const s=document.getElementById('status');s.className=c;s.textContent=m}
+async function loadDashboard(){try{const d=await api('/api/instructor/dashboard');document.getElementById('stats').innerHTML=Object.entries(d).filter(([k])=>k!=='profile').map(([k,v])=>`<div class="stat"><strong>${v}</strong><span>${k}</span></div>`).join('');const courses=await api('/api/instructor/courses');document.getElementById('courses').innerHTML='<tr><th>Title</th><th>Status</th><th>Price</th><th>Students</th></tr>'+courses.map(c=>`<tr><td>${c.title}</td><td>${c.status}</td><td>${c.salePrice||c.price} ${c.currencyCode}</td><td>${c._count?.enrollments||0}</td></tr>`).join('');setStatus('Loaded')}catch(e){setStatus(e.message,'error')}}
+async function saveProfile(){try{await api('/api/instructor/profile',{method:'PUT',body:JSON.stringify({title:title.value,expertise:expertise.value,bio:bio.value})});setStatus('Profile saved')}catch(e){setStatus(e.message,'error')}}
+</script>
+</main></body></html>

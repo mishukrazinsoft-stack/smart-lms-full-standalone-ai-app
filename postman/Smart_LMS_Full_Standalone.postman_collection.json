@@ -1,0 +1,184 @@
+{
+  "info": {
+    "name": "Smart LMS Full Standalone API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:5000"
+    },
+    {
+      "key": "adminToken",
+      "value": ""
+    },
+    {
+      "key": "instructorToken",
+      "value": ""
+    },
+    {
+      "key": "studentToken",
+      "value": ""
+    },
+    {
+      "key": "courseId",
+      "value": ""
+    },
+    {
+      "key": "lessonId",
+      "value": ""
+    },
+    {
+      "key": "orderId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Auth - Login Admin",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\": \"admin@smartlms.local\", \"password\": \"Admin@123\"}"
+        }
+      }
+    },
+    {
+      "name": "Public - Homepage",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/public/homepage"
+      }
+    },
+    {
+      "name": "Admin - Dashboard",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/admin/full/dashboard"
+      }
+    },
+    {
+      "name": "Admin - AI Settings",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{adminToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/admin/ai/settings"
+      }
+    },
+    {
+      "name": "Courses - List",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/courses?status=PUBLISHED"
+      }
+    },
+    {
+      "name": "Student - Add To Cart",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{studentToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/ecommerce/cart/{{courseId}}"
+      }
+    },
+    {
+      "name": "Student - Checkout",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{studentToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/ecommerce/checkout",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"couponCode\": \"WELCOME20\", \"paymentMethod\": \"manual\"}"
+        }
+      }
+    },
+    {
+      "name": "Student - AI Chat",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{studentToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/ai/chat",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"courseId\": \"{{courseId}}\", \"message\": \"Explain this topic simply\"}"
+        }
+      }
+    },
+    {
+      "name": "Instructor - Dashboard",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{instructorToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/instructor/dashboard"
+      }
+    },
+    {
+      "name": "Instructor - Generate Exam Questions",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{instructorToken}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/ai/generate-exam-questions",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"courseId\": \"{{courseId}}\", \"questionType\": \"multiple_choice\", \"totalQuestions\": 10, \"difficulty\": \"medium\"}"
+        }
+      }
+    }
+  ]
+}

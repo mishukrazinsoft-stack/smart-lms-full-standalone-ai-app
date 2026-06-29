@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Smart LMS - Admin AI Setup</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --danger: #dc2626;
+      --success: #16a34a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 32px 16px;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: flex-start;
+      margin-bottom: 24px;
+    }
+    .title {
+      font-size: clamp(24px, 3vw, 36px);
+      font-weight: 800;
+      margin: 0 0 8px;
+    }
+    .subtitle {
+      color: var(--muted);
+      margin: 0;
+      max-width: 720px;
+      line-height: 1.6;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.05);
+      margin-bottom: 20px;
+    }
+    label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    input {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 14px;
+      outline: none;
+    }
+    input:focus { border-color: var(--primary); }
+    button {
+      border: 0;
+      background: var(--primary);
+      color: white;
+      font-weight: 700;
+      padding: 11px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: #0f172a;
+    }
+    button:disabled {
+      opacity: .6;
+      cursor: not-allowed;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .table-wrap {
+      overflow: auto;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 880px;
+    }
+    th, td {
+      padding: 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      font-size: 14px;
+      vertical-align: middle;
+    }
+    th {
+      background: #f1f5f9;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      color: var(--muted);
+    }
+    tr:last-child td { border-bottom: 0; }
+    .status {
+      padding: 12px 14px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      display: none;
+      white-space: pre-wrap;
+    }
+    .status.success {
+      display: block;
+      background: #dcfce7;
+      color: #14532d;
+      border: 1px solid #86efac;
+    }
+    .status.error {
+      display: block;
+      background: #fee2e2;
+      color: #7f1d1d;
+      border: 1px solid #fecaca;
+    }
+    .switch {
+      width: auto;
+      transform: scale(1.15);
+    }
+    .number {
+      max-width: 120px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 8px;
+      background: #eef2ff;
+      color: #3730a3;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    @media (max-width: 700px) {
+      .header { flex-direction: column; }
+      .container { padding: 20px 12px; }
+      .card { padding: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <div class="header">
+      <div>
+        <h1 class="title">Smart LMS AI Setup</h1>
+        <p class="subtitle">
+          Admin can enable or disable AI features for students and instructors, set daily/monthly limits,
+          and control maximum prompt size. Paste an Admin JWT token first.
+        </p>
+      </div>
+      <span class="badge">Local AI via Ollama</span>
+    </div>
+
+    <section class="card">
+      <label for="token">Admin Bearer Token</label>
+      <input id="token" type="password" placeholder="Paste admin JWT token here" />
+      <div class="actions">
+        <button id="loadBtn">Load Settings</button>
+        <button id="saveBtn" class="secondary" disabled>Save Settings</button>
+      </div>
+    </section>
+
+    <div id="status" class="status"></div>
+
+    <section class="card">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Feature</th>
+              <th>Role</th>
+              <th>Enabled</th>
+              <th>Daily Limit</th>
+              <th>Monthly Limit</th>
+              <th>Max Prompt Chars</th>
+            </tr>
+          </thead>
+          <tbody id="settingsBody">
+            <tr>
+              <td colspan="6">Load settings to start.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const API_BASE = window.location.origin;
+    const tokenInput = document.getElementById("token");
+    const loadBtn = document.getElementById("loadBtn");
+    const saveBtn = document.getElementById("saveBtn");
+    const body = document.getElementById("settingsBody");
+    const statusBox = document.getElementById("status");
+
+    let settings = [];
+
+    function showStatus(type, message) {
+      statusBox.className = "status " + type;
+      statusBox.textContent = message;
+    }
+
+    function getToken() {
+      const token = tokenInput.value.trim();
+      if (!token) throw new Error("Admin token is required.");
+      return token;
+    }
+
+    async function api(path, options = {}) {
+      const token = getToken();
+      const response = await fetch(API_BASE + path, {
+        ...options,
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": "Bearer " + token,
+          ...(options.headers || {})
+        }
+      });
+
+      const json = await response.json().catch(() => null);
+
+      if (!response.ok) {
+        throw new Error(json?.message || "Request failed.");
+      }
+
+      return json;
+    }
+
+    function render() {
+      if (!settings.length) {
+        body.innerHTML = '<tr><td colspan="6">No settings found.</td></tr>';
+        return;
+      }
+
+      body.innerHTML = settings.map((item, index) => `
+        <tr>
+          <td><strong>${item.featureKey}</strong></td>
+          <td>${item.role}</td>
+          <td>
+            <input class="switch" type="checkbox" data-index="${index}" data-field="isEnabled" ${item.isEnabled ? "checked" : ""}>
+          </td>
+          <td>
+            <input class="number" type="number" min="0" max="10000" data-index="${index}" data-field="dailyLimit" value="${item.dailyLimit}">
+          </td>
+          <td>
+            <input class="number" type="number" min="0" max="300000" data-index="${index}" data-field="monthlyLimit" value="${item.monthlyLimit}">
+          </td>
+          <td>
+            <input class="number" type="number" min="100" max="50000" data-index="${index}" data-field="maxPromptChars" value="${item.maxPromptChars}">
+          </td>
+        </tr>
+      `).join("");
+
+      body.querySelectorAll("input").forEach((input) => {
+        input.addEventListener("change", (event) => {
+          const index = Number(event.target.dataset.index);
+          const field = event.target.dataset.field;
+
+          if (field === "isEnabled") {
+            settings[index][field] = event.target.checked;
+          } else {
+            settings[index][field] = Number(event.target.value);
+          }
+        });
+      });
+
+      saveBtn.disabled = false;
+    }
+
+    loadBtn.addEventListener("click", async () => {
+      try {
+        showStatus("success", "Loading settings...");
+        const json = await api("/api/admin/ai/settings");
+        settings = json.data;
+        render();
+        showStatus("success", "Settings loaded successfully.");
+      } catch (error) {
+        showStatus("error", error.message);
+      }
+    });
+
+    saveBtn.addEventListener("click", async () => {
+      try {
+        saveBtn.disabled = true;
+        showStatus("success", "Saving settings...");
+        const payload = {
+          settings: settings.map((item) => ({
+            featureKey: item.featureKey,
+            role: item.role,
+            isEnabled: item.isEnabled,
+            dailyLimit: Number(item.dailyLimit),
+            monthlyLimit: Number(item.monthlyLimit),
+            maxPromptChars: Number(item.maxPromptChars)
+          }))
+        };
+
+        const json = await api("/api/admin/ai/settings", {
+          method: "PUT",
+          body: JSON.stringify(payload)
+        });
+
+        settings = json.data;
+        render();
+        showStatus("success", "Settings saved successfully.");
+      } catch (error) {
+        showStatus("error", error.message);
+      } finally {
+        saveBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
